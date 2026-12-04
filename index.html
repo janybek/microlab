@@ -3,92 +3,150 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Microbiologia — окраска и микроскопия</title>
+<title>Microbiologia</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-page="lab">
 <header class="top">
   <div class="brand">
     <span class="lens" aria-hidden="true"></span>
     <span class="brand-la">Microbiologia</span>
-    <span class="brand-ru">практикум: окраска и микроскопия</span>
+    <span class="brand-ru" data-i18n="brandSub"></span>
   </div>
   <nav class="tabs" role="tablist">
-    <button role="tab" class="tab" data-page="lab" aria-selected="true">Окраска по Граму</button>
-    <button role="tab" class="tab" data-page="quiz" aria-selected="false">Определи по мазку</button>
+    <button role="tab" class="tab" data-page="lab" aria-selected="true" data-i18n="tabLab"></button>
+    <button role="tab" class="tab" data-page="cat" aria-selected="false" data-i18n="tabCat"></button>
+    <button role="tab" class="tab" data-page="quiz" aria-selected="false" data-i18n="tabQuiz"></button>
   </nav>
+  <div class="lang" role="group" data-i18n-aria="langAria">
+    <button data-lang="ru" aria-pressed="true">RU</button><button data-lang="en" aria-pressed="false">EN</button>
+  </div>
 </header>
 
 <!-- ============ ОКРАСКА ПО ГРАМУ ============ -->
 <main class="page lab" id="pageLab">
   <aside class="shelf">
-    <h2 class="h">Реактивы и действия</h2>
+    <h2 class="h" data-i18n="shelf"></h2>
     <div class="bottles" id="bottles"></div>
     <div class="dose" id="dose" hidden>
       <p class="dose-name" id="doseName"></p>
+      <div class="presets" id="dosePresets"></div>
       <label class="dose-row">
-        <span>Время</span>
+        <span data-i18n="time"></span>
         <input type="range" id="doseTime" min="5" max="300" step="5">
         <output id="doseValue"></output>
       </label>
       <p class="dose-hint" id="doseHint"></p>
       <div class="dose-actions">
-        <button class="ghost-btn" id="doseCancel">Отмена</button>
-        <button class="primary" id="doseApply">Нанести</button>
+        <button class="ghost-btn" id="doseCancel" data-i18n="cancel"></button>
+        <button class="primary" id="doseApply" data-i18n="apply"></button>
       </div>
     </div>
   </aside>
 
   <section class="bench">
-    <p class="task" id="labTask">
-      <b>Задание.</b> Окрасьте по Граму мазок из смеси <i>Staphylococcus aureus</i> и <i>Escherichia coli</i>.
-      Должно получиться: стафилококки — фиолетовые, кишечные палочки — розовые.
-    </p>
+    <p class="task" id="labTask" data-i18n-html="labTask"></p>
     <div class="slide" aria-hidden="true">
       <div class="slide-label">№ 1</div>
       <div class="smear" id="smear"></div>
     </div>
     <div class="scope" data-scope="lab">
-      <div class="eyepiece"><canvas id="labScope" aria-label="Поле зрения микроскопа. Перетаскивайте, чтобы двигать препарат; колесо мыши — микровинт."></canvas></div>
+      <div class="eyepiece"><canvas id="labScope" tabindex="0" data-i18n-aria="scopeAria"></canvas></div>
       <div class="knobs">
-        <div class="knob-group" role="radiogroup" aria-label="Объектив">
-          <span class="knob-label">Объектив</span>
-          <button class="obj" data-o="10">×10</button>
-          <button class="obj" data-o="40">×40</button>
-          <button class="obj" data-o="100" aria-pressed="true">×100</button>
+        <div class="knob-group" role="group" data-i18n-aria="objective">
+          <span class="knob-label" data-i18n="objective"></span>
+          <button class="obj" data-o="10">×10</button><button class="obj" data-o="40">×40</button><button class="obj" data-o="100" aria-pressed="true">×100</button>
         </div>
-        <button class="oil" data-oil>Капнуть иммерсионное масло</button>
-        <label class="focus">
-          <span class="knob-label">Микровинт</span>
-          <input type="range" min="0" max="1" step="0.005" value="0.5" data-focus>
-        </label>
-        <p class="scope-status" data-status></p>
+        <button class="oil" data-oil></button>
+        <div class="focus">
+          <span class="knob-label" data-i18n="fineFocus"></span>
+          <div class="focus-row">
+            <button class="fbtn" data-fstep="-1" data-i18n-aria="focusDown">▼</button>
+            <input type="range" min="0" max="1" step="0.005" value="0.5" data-focus data-i18n-aria="fineFocus">
+            <button class="fbtn" data-fstep="1" data-i18n-aria="focusUp">▲</button>
+          </div>
+          <div class="sharp"><span data-i18n="sharpness"></span><span class="sharp-track"><i data-sharp></i></span></div>
+        </div>
+        <p class="scope-status" data-status aria-live="polite"></p>
+        <p class="scope-keys" data-i18n="scopeKeys"></p>
       </div>
     </div>
   </section>
 
   <aside class="journal">
-    <h2 class="h">Протокол окраски</h2>
+    <h2 class="h" data-i18n="protocol"></h2>
+    <label class="hint-toggle"><input type="checkbox" id="hintToggle"> <span data-i18n="hints"></span></label>
+    <p class="next-hint" id="nextHint" hidden></p>
     <ol class="steps" id="steps"></ol>
-    <p class="empty" id="stepsEmpty">Пока ничего не сделано. Начните с первого действия на полке реактивов.</p>
+    <p class="empty" id="stepsEmpty" data-i18n="stepsEmpty"></p>
     <div class="journal-actions">
-      <button class="ghost-btn" id="undoStep" disabled>Отменить последний шаг</button>
-      <button class="ghost-btn" id="resetLab">Новый мазок</button>
+      <button class="ghost-btn" id="undoStep" disabled data-i18n="undoStep"></button>
+      <button class="ghost-btn" id="resetLab" data-i18n="resetLab"></button>
     </div>
-    <button class="primary wide" id="checkLab" disabled>Проверить результат</button>
+    <button class="primary wide" id="checkLab" disabled data-i18n="checkLab"></button>
     <section class="result" id="labResult" hidden aria-live="polite"></section>
     <details class="method">
-      <summary>Методика окраски по Граму</summary>
-      <ol>
-        <li>Фиксировать мазок в пламени горелки.</li>
-        <li>Генциановый фиолетовый через фильтровальную бумагу — 1–2 мин.</li>
-        <li>Снять бумагу, слить краситель, нанести раствор Люголя — 1 мин.</li>
-        <li>Обесцветить 96° спиртом — 30–60 с, до прекращения отхождения красителя.</li>
-        <li>Промыть водой.</li>
-        <li>Докрасить фуксином Пфейффера — 1–2 мин.</li>
-        <li>Промыть, высушить, микроскопировать с иммерсией (×100).</li>
-      </ol>
+      <summary data-i18n="methodGram"></summary>
+      <ol data-i18n-list="methodGramList"></ol>
+    </details>
+  </aside>
+</main>
+
+<!-- ============ КАТАЛАЗНЫЙ ТЕСТ ============ -->
+<main class="page cat" id="pageCat" hidden>
+  <aside class="shelf cat-tools">
+    <h2 class="h" data-i18n="catTools"></h2>
+    <fieldset class="chips stack">
+      <legend data-i18n="catTool"></legend>
+      <label><input type="radio" name="catTool" value="plastic"><span data-i18n="toolPlastic"></span></label>
+      <label><input type="radio" name="catTool" value="loop"><span data-i18n="toolLoop"></span></label>
+    </fieldset>
+    <p class="cat-sub" data-i18n="catTake"></p>
+    <div class="take-btns">
+      <button class="ghost-btn" id="takeTop" data-i18n="takeTop"></button>
+      <button class="ghost-btn" id="takeAgar" data-i18n="takeAgar"></button>
+    </div>
+    <p class="warn-text" id="catWarn" hidden data-i18n="catNeedTool"></p>
+    <p class="cat-sub" data-i18n="catDrop"></p>
+    <div class="bottles" id="catReagents"></div>
+  </aside>
+
+  <section class="bench">
+    <p class="task" id="catCase"></p>
+    <div class="cat-stage">
+      <figure><canvas id="catPlate" class="plate"></canvas><figcaption data-i18n="catPlate"></figcaption></figure>
+      <figure class="slide-fig"><canvas id="catSlide" class="glass"></canvas><figcaption><span data-i18n="catSlide"></span> · <span data-i18n="catSchematic"></span></figcaption></figure>
+    </div>
+    <p class="cat-watch" id="catWatch" hidden data-i18n="catWatch"></p>
+  </section>
+
+  <aside class="journal">
+    <div class="q-score" id="catScore"></div>
+    <h2 class="h" data-i18n="catLog"></h2>
+    <ol class="cat-log" id="catLog"></ol>
+    <p class="empty" id="catLogEmpty" data-i18n="catLogEmpty"></p>
+    <div id="catAnswer" hidden>
+      <fieldset class="chips stack">
+        <legend data-i18n="catAnswer"></legend>
+        <label><input type="radio" name="catAns" value="pos"><span data-i18n="catPos"></span></label>
+        <label><input type="radio" name="catAns" value="neg"><span data-i18n="catNeg"></span></label>
+      </fieldset>
+      <fieldset class="chips stack">
+        <legend data-i18n="catConcl"></legend>
+        <label><input type="radio" name="catGenus" value="staph"><span data-i18n="conclStaph"></span></label>
+        <label><input type="radio" name="catGenus" value="strep"><span data-i18n="conclStrep"></span></label>
+      </fieldset>
+      <button class="primary wide" id="catCheck" disabled data-i18n="catCheck"></button>
+    </div>
+    <section class="result" id="catResult" hidden aria-live="polite"></section>
+    <div class="journal-actions">
+      <button class="ghost-btn" id="catNewSlide" data-i18n="catNew"></button>
+      <button class="primary" id="catNext" hidden data-i18n="catNext"></button>
+    </div>
+    <details class="method">
+      <summary data-i18n="methodCat"></summary>
+      <ol data-i18n-list="methodCatList"></ol>
     </details>
   </aside>
 </main>
@@ -98,20 +156,24 @@
   <section class="bench">
     <p class="task" id="quizStain"></p>
     <div class="scope" data-scope="quiz">
-      <div class="eyepiece"><canvas id="quizScope" aria-label="Поле зрения микроскопа с препаратом для определения"></canvas></div>
+      <div class="eyepiece"><canvas id="quizScope" tabindex="0" data-i18n-aria="scopeAria"></canvas></div>
       <div class="knobs">
-        <div class="knob-group" role="radiogroup" aria-label="Объектив">
-          <span class="knob-label">Объектив</span>
-          <button class="obj" data-o="10">×10</button>
-          <button class="obj" data-o="40">×40</button>
-          <button class="obj" data-o="100" aria-pressed="true">×100</button>
+        <div class="knob-group" role="group" data-i18n-aria="objective">
+          <span class="knob-label" data-i18n="objective"></span>
+          <button class="obj" data-o="10">×10</button><button class="obj" data-o="40">×40</button><button class="obj" data-o="100" aria-pressed="true">×100</button>
         </div>
-        <button class="oil" data-oil>Капнуть иммерсионное масло</button>
-        <label class="focus">
-          <span class="knob-label">Микровинт</span>
-          <input type="range" min="0" max="1" step="0.005" value="0.5" data-focus>
-        </label>
-        <p class="scope-status" data-status></p>
+        <button class="oil" data-oil></button>
+        <div class="focus">
+          <span class="knob-label" data-i18n="fineFocus"></span>
+          <div class="focus-row">
+            <button class="fbtn" data-fstep="-1" data-i18n-aria="focusDown">▼</button>
+            <input type="range" min="0" max="1" step="0.005" value="0.5" data-focus data-i18n-aria="fineFocus">
+            <button class="fbtn" data-fstep="1" data-i18n-aria="focusUp">▲</button>
+          </div>
+          <div class="sharp"><span data-i18n="sharpness"></span><span class="sharp-track"><i data-sharp></i></span></div>
+        </div>
+        <p class="scope-status" data-status aria-live="polite"></p>
+        <p class="scope-keys" data-i18n="scopeKeys"></p>
       </div>
     </div>
   </section>
@@ -119,22 +181,22 @@
   <aside class="journal question" aria-live="polite">
     <div class="q-score" id="qScore"></div>
     <div id="qMorph">
-      <h2 class="h">1. Опишите морфологию</h2>
-      <fieldset class="chips" id="qStain"><legend>Окраска</legend></fieldset>
-      <fieldset class="chips" id="qShape"><legend>Форма</legend></fieldset>
-      <fieldset class="chips" id="qArr"><legend>Расположение</legend></fieldset>
-      <button class="primary wide" id="qCheckMorph" disabled>Проверить морфологию</button>
+      <h2 class="h" data-i18n="q1"></h2>
+      <fieldset class="chips" id="qStain"></fieldset>
+      <fieldset class="chips" id="qShape"></fieldset>
+      <fieldset class="chips" id="qArr"></fieldset>
+      <button class="primary wide" id="qCheckMorph" disabled data-i18n="qCheckMorph"></button>
     </div>
     <div id="qSpecies" hidden>
-      <h2 class="h">2. Какой это возбудитель?</h2>
+      <h2 class="h" data-i18n="q2"></h2>
       <div class="species" id="qOptions"></div>
     </div>
     <section class="result" id="qResult" hidden></section>
-    <button class="primary wide" id="qNext" hidden>Следующий препарат</button>
+    <button class="primary wide" id="qNext" hidden data-i18n="qNext"></button>
   </aside>
 </main>
 
-<footer class="foot">Изображения препаратов схематичные и сгенерированы программой. Для внутреннего учебного использования.</footer>
+<footer class="foot" data-i18n="foot"></footer>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

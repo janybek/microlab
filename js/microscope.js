@@ -68,6 +68,15 @@ export class Microscope {
   setFocus(v) { this.focus = Math.min(1, Math.max(0, v)); this.invalidate(); }
   get needsOil() { return this.obj === 100 && !this.oil; }
   get sharp() { return Math.abs(this.focus - this.focusTarget) < 0.06 && !this.needsOil; }
+  /** 0…1: насколько резко (для индикатора). */
+  get sharpness() { return this.needsOil ? 0.15 * Math.max(0, 1 - Math.abs(this.focus - this.focusTarget) / 0.3) : Math.max(0, 1 - Math.abs(this.focus - this.focusTarget) / 0.3); }
+  /** Сдвиг препарата на долю поля зрения. */
+  panBy(fx, fy) {
+    const f = FIELD[this.obj];
+    this.panX = Math.max(-WORLD, Math.min(WORLD, this.panX + fx * f));
+    this.panY = Math.max(-WORLD, Math.min(WORLD, this.panY + fy * f));
+    this.invalidate();
+  }
   invalidate() { this.dirty = true; }
 
   #bindPointer() {
@@ -83,6 +92,14 @@ export class Microscope {
       this.invalidate();
     });
     const end = () => { drag = null; };
+    // Двойной щелчок: точку под курсором — в центр поля.
+    c.addEventListener('dblclick', (e) => {
+      const r = c.getBoundingClientRect();
+      const s = this.#scale() / devicePixelRatio;
+      this.panX = Math.max(-WORLD, Math.min(WORLD, this.panX + (e.clientX - r.left - r.width / 2) / s));
+      this.panY = Math.max(-WORLD, Math.min(WORLD, this.panY + (e.clientY - r.top - r.height / 2) / s));
+      this.invalidate();
+    });
     c.addEventListener('pointerup', end);
     c.addEventListener('pointercancel', end);
     c.addEventListener('wheel', (e) => {

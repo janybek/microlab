@@ -1,22 +1,29 @@
 import { gramMixSmear } from './organisms.js';
 import { BACKGROUND } from './microscope.js';
+import { t, tr, onLang, fmtTime } from './i18n.js';
 
 // Границы времени обесцвечивания спиртом (секунды). Преподаватель может поправить под свою методичку.
 const ALCOHOL_MIN = 10;   // меньше — грамотрицательные остаются фиолетовыми
 const ALCOHOL_MAX = 90;   // больше — начинают обесцвечиваться грамположительные
 
+// Реактивы. time — время по умолчанию, presets — кнопки быстрого выбора (секунды).
 export const REAGENTS = [
-  { key: 'fix', ru: 'Фиксация в пламени', sub: 'провести мазок над горелкой', cap: 'flame' },
-  { key: 'violet', ru: 'Генциановый фиолетовый', sub: 'основной краситель', color: '#4B2380', time: 90, hint: 'По методике 1–2 мин, через фильтровальную бумагу.' },
-  { key: 'lugol', ru: 'Раствор Люголя', sub: 'протрава (йод)', color: '#8A5A12', time: 60, hint: 'По методике 1 мин.' },
-  { key: 'alcohol', ru: 'Этиловый спирт 96°', sub: 'обесцвечивание', color: '#E8E4EC', time: 30, max: 180, hint: 'По методике 30–60 с, до прекращения отхождения красителя.' },
-  { key: 'water', ru: 'Промыть водой', sub: '', cap: 'water' },
-  { key: 'fuchsin', ru: 'Фуксин Пфейффера', sub: 'дополнительный краситель', color: '#C8326E', time: 90, hint: 'По методике 1–2 мин.' },
-  { key: 'methylene', ru: 'Метиленовый синий', sub: 'краситель Лёффлера', color: '#2D4F9E', time: 60, hint: 'Используется в других методах окраски.' },
+  { key: 'fix', ru: 'Фиксация в пламени', en: 'Heat fixation', sub: 'провести мазок над горелкой', subEn: 'pass the slide over a burner', cap: 'flame' },
+  { key: 'violet', ru: 'Генциановый фиолетовый', en: 'Crystal (gentian) violet', sub: 'основной краситель', subEn: 'primary stain', color: '#4B2380', time: 90, presets: [60, 90, 120],
+    hint: 'По методике 1–2 мин, через фильтровальную бумагу.', hintEn: 'By the method 1–2 min, through filter paper.' },
+  { key: 'lugol', ru: 'Раствор Люголя', en: 'Lugol’s iodine', sub: 'протрава (йод)', subEn: 'mordant (iodine)', color: '#8A5A12', time: 60, presets: [30, 60, 90],
+    hint: 'По методике 1 мин.', hintEn: 'By the method 1 min.' },
+  { key: 'alcohol', ru: 'Этиловый спирт 96°', en: 'Ethanol 96%', sub: 'обесцвечивание', subEn: 'decolorisation', color: '#E8E4EC', time: 30, max: 180, presets: [10, 30, 60, 120],
+    hint: 'По методике 30–60 с, до прекращения отхождения красителя.', hintEn: 'By the method 30–60 s, until no more stain runs off.' },
+  { key: 'water', ru: 'Промыть водой', en: 'Rinse with water', sub: '', subEn: '', cap: 'water' },
+  { key: 'fuchsin', ru: 'Фуксин Пфейффера', en: 'Pfeiffer’s fuchsin', sub: 'дополнительный краситель', subEn: 'counterstain', color: '#C8326E', time: 90, presets: [60, 90, 120],
+    hint: 'По методике 1–2 мин.', hintEn: 'By the method 1–2 min.' },
+  { key: 'methylene', ru: 'Метиленовый синий', en: 'Methylene blue', sub: 'краситель Лёффлера', subEn: 'Löffler’s stain', color: '#2D4F9E', time: 60, presets: [60, 120],
+    hint: 'Используется в других методах окраски.', hintEn: 'Used in other staining methods.' },
 ];
 const R = Object.fromEntries(REAGENTS.map((r) => [r.key, r]));
-
-const fmt = (s) => (s < 60 ? `${s} с` : `${Math.floor(s / 60)} мин${s % 60 ? ` ${s % 60} с` : ''}`);
+// Порядок шагов по методике — для подсказки «следующий шаг».
+const METHOD = ['fix', 'violet', 'lugol', 'alcohol', 'water', 'fuchsin', 'water'];
 
 /** Цвет одной клетки после всех шагов протокола. */
 export function stainCell(c, steps) {
@@ -64,27 +71,23 @@ function review(steps) {
   const all = (k) => steps.filter((s) => s.key === k);
   const firstWet = steps.findIndex((s) => s.key !== 'fix');
   const notes = [];
-  if (at('fix') === -1 || (firstWet !== -1 && at('fix') > firstWet)) {
-    notes.push('Мазок не зафиксирован до нанесения реактивов: бо́льшая часть клеток смыта, препарат беден.');
-  }
-  if (at('violet') === -1) notes.push('Не нанесён генциановый фиолетовый — основной краситель. Окрашиваться фиолетовым нечему.');
+  if (at('fix') === -1 || (firstWet !== -1 && at('fix') > firstWet)) notes.push(t('eNoFix'));
+  if (at('violet') === -1) notes.push(t('eNoViolet'));
   const lastViolet = steps.map((s) => s.key).lastIndexOf('violet');
   const lugolAfter = steps.findIndex((s, i) => s.key === 'lugol' && i > lastViolet);
-  if (at('violet') !== -1 && lugolAfter === -1) {
-    notes.push('Нет раствора Люголя после красителя: не образовался комплекс йод–генциановый фиолетовый, спирт обесцветил и грамположительные клетки.');
-  }
+  if (at('violet') !== -1 && lugolAfter === -1) notes.push(t('eNoLugol'));
   const alc = all('alcohol');
-  if (!alc.length) notes.push('Не было обесцвечивания спиртом: грамотрицательные бактерии остались фиолетовыми (ложноположительный результат).');
+  if (!alc.length) notes.push(t('eNoAlc'));
   const lastAlc = alc.at(-1);
-  if (lastAlc && lastAlc.time < ALCOHOL_MIN) notes.push(`Спирт держали ${fmt(lastAlc.time)} — мало: грамотрицательные не успели обесцветиться.`);
-  if (alc.some((s) => s.time > ALCOHOL_MAX)) notes.push(`Спирт держали ${fmt(Math.max(...alc.map((s) => s.time)))} — передержка: часть грамположительных обесцветилась и стала розовой (ложноотрицательный результат).`);
+  if (lastAlc && lastAlc.time < ALCOHOL_MIN) notes.push(t('eAlcShort', { t: fmtTime(lastAlc.time) }));
+  if (alc.some((s) => s.time > ALCOHOL_MAX)) notes.push(t('eAlcLong', { t: fmtTime(Math.max(...alc.map((s) => s.time))) }));
   const lastAlcIdx = steps.map((s) => s.key).lastIndexOf('alcohol');
-  if (lastAlcIdx !== -1 && at('lugol') > lastAlcIdx) notes.push('Люголь нанесён после спирта — протрава должна быть до обесцвечивания.');
+  if (lastAlcIdx !== -1 && at('lugol') > lastAlcIdx) notes.push(t('eLugolLate'));
   const fuchsinAfter = steps.some((s, i) => s.key === 'fuchsin' && i > lastAlcIdx);
   if (!fuchsinAfter) {
-    if (at('fuchsin') !== -1) notes.push('Фуксин нанесён до спирта — спирт его смыл. Дополнительный краситель наносят после обесцвечивания.');
-    else if (at('methylene') !== -1) notes.push('Вместо фуксина нанесён метиленовый синий. В окраске по Граму дополнительный краситель — фуксин Пфейффера (грамотрицательные — розовые).');
-    else notes.push('Не нанесён фуксин Пфейффера: обесцвеченные грамотрицательные бактерии остались бесцветными и почти не видны.');
+    if (at('fuchsin') !== -1) notes.push(t('eFuchsinEarly'));
+    else if (at('methylene') !== -1) notes.push(t('eMethylene'));
+    else notes.push(t('eNoFuchsin'));
   }
   return notes;
 }
@@ -93,19 +96,24 @@ export function initLab(scope, refreshStatus) {
   let steps = [];
   let smear = gramMixSmear();
   let chosen = null;
+  let checked = false;
   const $ = (id) => document.getElementById(id);
 
   // Полка
   const shelf = $('bottles');
-  for (const r of REAGENTS) {
-    const b = document.createElement('button');
-    b.className = 'bottle';
-    b.dataset.key = r.key;
-    b.setAttribute('aria-pressed', 'false');
-    const cap = r.cap ? `<span class="cap ${r.cap}"></span>` : `<span class="cap" style="background:${r.color}"></span>`;
-    b.innerHTML = `${cap}<span><span class="b-name">${r.ru}</span><span class="b-sub">${r.sub}</span></span>`;
-    b.addEventListener('click', () => choose(r));
-    shelf.append(b);
+  function buildShelf() {
+    shelf.innerHTML = '';
+    for (const r of REAGENTS) {
+      const b = document.createElement('button');
+      b.className = 'bottle';
+      b.dataset.key = r.key;
+      b.setAttribute('aria-pressed', String(chosen?.key === r.key));
+      const cap = r.cap ? `<span class="cap ${r.cap}"></span>` : `<span class="cap" style="background:${r.color}"></span>`;
+      b.innerHTML = `${cap}<span><span class="b-name">${tr(r)}</span><span class="b-sub">${tr(r, 'sub')}</span></span>`;
+      b.addEventListener('click', () => choose(r));
+      shelf.append(b);
+    }
+    suggest();
   }
 
   function choose(r) {
@@ -113,40 +121,82 @@ export function initLab(scope, refreshStatus) {
     chosen = r;
     document.querySelectorAll('.bottle').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === r.key)));
     $('dose').hidden = false;
-    $('doseName').textContent = r.ru;
     $('doseTime').max = r.max ?? 300;
     $('doseTime').value = r.time;
-    $('doseValue').textContent = fmt(r.time);
-    $('doseHint').textContent = r.hint;
-    $('doseApply').focus();
+    fillDose();
+    $('doseApply').focus({ preventScroll: true });
+  }
+  function fillDose() {
+    if (!chosen) return;
+    $('doseName').textContent = tr(chosen);
+    $('doseValue').textContent = fmtTime(+$('doseTime').value);
+    $('doseHint').textContent = tr(chosen, 'hint');
+    const pre = $('dosePresets');
+    pre.innerHTML = '';
+    for (const sec of chosen.presets ?? []) {
+      const b = document.createElement('button');
+      b.className = 'preset';
+      b.textContent = fmtTime(sec);
+      b.setAttribute('aria-pressed', String(+$('doseTime').value === sec));
+      b.addEventListener('click', () => { $('doseTime').value = sec; fillDose(); });
+      pre.append(b);
+    }
   }
   function closeDose() {
     chosen = null; $('dose').hidden = true;
     document.querySelectorAll('.bottle').forEach((b) => b.setAttribute('aria-pressed', 'false'));
   }
-  $('doseTime').addEventListener('input', (e) => { $('doseValue').textContent = fmt(+e.target.value); });
+  $('doseTime').addEventListener('input', fillDose);
   $('doseApply').addEventListener('click', () => { if (chosen) add({ key: chosen.key, time: +$('doseTime').value }); closeDose(); });
   $('doseCancel').addEventListener('click', closeDose);
+  $('dose').addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeDose();
+    if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') $('doseApply').click();
+  });
 
-  function add(step) { steps.push(step); update(); }
-  $('undoStep').addEventListener('click', () => { steps.pop(); update(); });
+  function add(step) { steps.push(step); checked = false; update(); }
+  $('undoStep').addEventListener('click', () => { steps.pop(); checked = false; update(); });
   $('resetLab').addEventListener('click', () => {
-    steps = []; smear = gramMixSmear(); closeDose();
+    steps = []; smear = gramMixSmear(); closeDose(); checked = false;
     scope.setSample(smear, { colorOf: (c) => stainCell(c, steps), bg: BACKGROUND.none });
     update();
   });
-  $('checkLab').addEventListener('click', check);
+  $('checkLab').addEventListener('click', () => { checked = true; check(); });
+  $('hintToggle').addEventListener('change', suggest);
+
+  /** Подсказка: подсветить следующий реактив по методике. */
+  function suggest() {
+    const on = $('hintToggle').checked;
+    const box = $('nextHint');
+    document.querySelectorAll('.bottle').forEach((b) => b.classList.remove('suggest'));
+    if (!on) { box.hidden = true; return; }
+    const keys = steps.map((s) => s.key);
+    let i = 0;
+    while (i < keys.length && i < METHOD.length && keys[i] === METHOD[i]) i++;
+    box.hidden = false;
+    if (i < keys.length) { box.textContent = t('hintOff'); return; }
+    if (i >= METHOD.length) { box.textContent = t('hintDone'); return; }
+    const r = R[METHOD[i]];
+    box.textContent = t('nextHint', { x: tr(r) });
+    shelf.querySelector(`.bottle[data-key="${r.key}"]`)?.classList.add('suggest');
+  }
 
   function update() {
     const list = $('steps');
     list.innerHTML = '';
-    for (const s of steps) {
+    steps.forEach((s, idx) => {
       const r = R[s.key];
       const li = document.createElement('li');
       const dot = r.cap === 'flame' ? '#E0662B' : r.cap === 'water' ? '#A9CBE2' : r.color;
-      li.innerHTML = `<span class="dot" style="background:${dot}"></span><span>${r.ru}</span><span class="t">${s.time ? fmt(s.time) : ''}</span>`;
+      li.innerHTML = `<span class="dot" style="background:${dot}"></span><span>${tr(r)}</span><span class="t">${s.time ? fmtTime(s.time) : ''}</span>`;
+      const del = document.createElement('button');
+      del.className = 'del'; del.textContent = '×';
+      del.setAttribute('aria-label', `${t('removeStep')}: ${tr(r)}`);
+      del.title = t('removeStep');
+      del.addEventListener('click', () => { steps.splice(idx, 1); checked = false; update(); });
+      li.append(del);
       list.append(li);
-    }
+    });
     $('stepsEmpty').hidden = steps.length > 0;
     $('undoStep').disabled = !steps.length;
     $('checkLab').disabled = !steps.length;
@@ -154,6 +204,7 @@ export function initLab(scope, refreshStatus) {
     const bg = backgroundOf(steps);
     scope.setStain({ colorOf: (c) => stainCell(c, steps), bg: BACKGROUND[bg], hostColor: 'pink' });
     paintSmear();
+    suggest();
     refreshStatus();
   }
 
@@ -187,17 +238,25 @@ export function initLab(scope, refreshStatus) {
     const box = $('labResult');
     box.className = `result ${good ? 'ok' : 'bad'}`;
     box.innerHTML = `
-      <h3>${good ? 'Окраска удалась' : 'Окраска не удалась'}</h3>
-      <div class="meter"><span><i>S. aureus</i> фиолетовые</span><b>${pct(p.ok)}</b></div>
-      <div class="meter"><span><i>E. coli</i> розовые</span><b>${pct(q.ok)}</b></div>
-      <div class="meter"><span>Клеток осталось на стекле</span><b>${pct((p.vis + q.vis) / 2)}</b></div>
-      ${notes.length ? `<ul>${notes.map((t) => `<li>${t}</li>`).join('')}</ul>`
-        : '<ul><li>Грамположительные стафилококки удержали комплекс красителя с йодом и остались фиолетовыми, грамотрицательные кишечные палочки обесцветились спиртом и докрасились фуксином.</li></ul>'}
-      ${scope.obj !== 100 || !scope.oil ? '<p>Совет: результат окраски оценивают под иммерсией, объектив ×100.</p>' : ''}`;
+      <h3>${good ? t('gramOk') : t('gramBad')}</h3>
+      <div class="meter"><span>${t('mSaur')}</span><b>${pct(p.ok)}</b></div>
+      <div class="meter"><span>${t('mEcol')}</span><b>${pct(q.ok)}</b></div>
+      <div class="meter"><span>${t('mLeft')}</span><b>${pct((p.vis + q.vis) / 2)}</b></div>
+      <ul>${(notes.length ? notes : [t('gramPerfect')]).map((x) => `<li>${x}</li>`).join('')}</ul>
+      ${scope.obj !== 100 || !scope.oil ? `<p>${t('tipOil')}</p>` : ''}`;
     box.hidden = false;
-    box.scrollIntoView({ block: 'nearest' });
+    box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
+  onLang(() => {
+    const c = chosen;
+    buildShelf();
+    if (c) { chosen = c; fillDose(); }
+    update();
+    if (checked) check();
+  });
+
+  buildShelf();
   scope.setSample(smear, { colorOf: (c) => stainCell(c, steps), bg: BACKGROUND.none });
   update();
 }
