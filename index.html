@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microbiologia — окраска и микроскопия</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="lens" aria-hidden="true"></span>
+    <span class="brand-la">Microbiologia</span>
+    <span class="brand-ru">практикум: окраска и микроскопия</span>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" class="tab" data-page="lab" aria-selected="true">Окраска по Граму</button>
+    <button role="tab" class="tab" data-page="quiz" aria-selected="false">Определи по мазку</button>
+  </nav>
+</header>
+
+<!-- ============ ОКРАСКА ПО ГРАМУ ============ -->
+<main class="page lab" id="pageLab">
+  <aside class="shelf">
+    <h2 class="h">Реактивы и действия</h2>
+    <div class="bottles" id="bottles"></div>
+    <div class="dose" id="dose" hidden>
+      <p class="dose-name" id="doseName"></p>
+      <label class="dose-row">
+        <span>Время</span>
+        <input type="range" id="doseTime" min="5" max="300" step="5">
+        <output id="doseValue"></output>
+      </label>
+      <p class="dose-hint" id="doseHint"></p>
+      <div class="dose-actions">
+        <button class="ghost-btn" id="doseCancel">Отмена</button>
+        <button class="primary" id="doseApply">Нанести</button>
+      </div>
+    </div>
+  </aside>
+
+  <section class="bench">
+    <p class="task" id="labTask">
+      <b>Задание.</b> Окрасьте по Граму мазок из смеси <i>Staphylococcus aureus</i> и <i>Escherichia coli</i>.
+      Должно получиться: стафилококки — фиолетовые, кишечные палочки — розовые.
+    </p>
+    <div class="slide" aria-hidden="true">
+      <div class="slide-label">№ 1</div>
+      <div class="smear" id="smear"></div>
+    </div>
+    <div class="scope" data-scope="lab">
+      <div class="eyepiece"><canvas id="labScope" aria-label="Поле зрения микроскопа. Перетаскивайте, чтобы двигать препарат; колесо мыши — микровинт."></canvas></div>
+      <div class="knobs">
+        <div class="knob-group" role="radiogroup" aria-label="Объектив">
+          <span class="knob-label">Объектив</span>
+          <button class="obj" data-o="10">×10</button>
+          <button class="obj" data-o="40">×40</button>
+          <button class="obj" data-o="100" aria-pressed="true">×100</button>
+        </div>
+        <button class="oil" data-oil>Капнуть иммерсионное масло</button>
+        <label class="focus">
+          <span class="knob-label">Микровинт</span>
+          <input type="range" min="0" max="1" step="0.005" value="0.5" data-focus>
+        </label>
+        <p class="scope-status" data-status></p>
+      </div>
+    </div>
+  </section>
+
+  <aside class="journal">
+    <h2 class="h">Протокол окраски</h2>
+    <ol class="steps" id="steps"></ol>
+    <p class="empty" id="stepsEmpty">Пока ничего не сделано. Начните с первого действия на полке реактивов.</p>
+    <div class="journal-actions">
+      <button class="ghost-btn" id="undoStep" disabled>Отменить последний шаг</button>
+      <button class="ghost-btn" id="resetLab">Новый мазок</button>
+    </div>
+    <button class="primary wide" id="checkLab" disabled>Проверить результат</button>
+    <section class="result" id="labResult" hidden aria-live="polite"></section>
+    <details class="method">
+      <summary>Методика окраски по Граму</summary>
+      <ol>
+        <li>Фиксировать мазок в пламени горелки.</li>
+        <li>Генциановый фиолетовый через фильтровальную бумагу — 1–2 мин.</li>
+        <li>Снять бумагу, слить краситель, нанести раствор Люголя — 1 мин.</li>
+        <li>Обесцветить 96° спиртом — 30–60 с, до прекращения отхождения красителя.</li>
+        <li>Промыть водой.</li>
+        <li>Докрасить фуксином Пфейффера — 1–2 мин.</li>
+        <li>Промыть, высушить, микроскопировать с иммерсией (×100).</li>
+      </ol>
+    </details>
+  </aside>
+</main>
+
+<!-- ============ ОПРЕДЕЛИ ПО МАЗКУ ============ -->
+<main class="page quiz" id="pageQuiz" hidden>
+  <section class="bench">
+    <p class="task" id="quizStain"></p>
+    <div class="scope" data-scope="quiz">
+      <div class="eyepiece"><canvas id="quizScope" aria-label="Поле зрения микроскопа с препаратом для определения"></canvas></div>
+      <div class="knobs">
+        <div class="knob-group" role="radiogroup" aria-label="Объектив">
+          <span class="knob-label">Объектив</span>
+          <button class="obj" data-o="10">×10</button>
+          <button class="obj" data-o="40">×40</button>
+          <button class="obj" data-o="100" aria-pressed="true">×100</button>
+        </div>
+        <button class="oil" data-oil>Капнуть иммерсионное масло</button>
+        <label class="focus">
+          <span class="knob-label">Микровинт</span>
+          <input type="range" min="0" max="1" step="0.005" value="0.5" data-focus>
+        </label>
+        <p class="scope-status" data-status></p>
+      </div>
+    </div>
+  </section>
+
+  <aside class="journal question" aria-live="polite">
+    <div class="q-score" id="qScore"></div>
+    <div id="qMorph">
+      <h2 class="h">1. Опишите морфологию</h2>
+      <fieldset class="chips" id="qStain"><legend>Окраска</legend></fieldset>
+      <fieldset class="chips" id="qShape"><legend>Форма</legend></fieldset>
+      <fieldset class="chips" id="qArr"><legend>Расположение</legend></fieldset>
+      <button class="primary wide" id="qCheckMorph" disabled>Проверить морфологию</button>
+    </div>
+    <div id="qSpecies" hidden>
+      <h2 class="h">2. Какой это возбудитель?</h2>
+      <div class="species" id="qOptions"></div>
+    </div>
+    <section class="result" id="qResult" hidden></section>
+    <button class="primary wide" id="qNext" hidden>Следующий препарат</button>
+  </aside>
+</main>
+
+<footer class="foot">Изображения препаратов схематичные и сгенерированы программой. Для внутреннего учебного использования.</footer>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
