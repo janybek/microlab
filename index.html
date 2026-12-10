@@ -21,6 +21,8 @@
     <button role="tab" class="tab" data-page="lab" aria-selected="true" data-i18n="tabLab"></button>
     <button role="tab" class="tab" data-page="cat" aria-selected="false" data-i18n="tabCat"></button>
     <button role="tab" class="tab" data-page="media" aria-selected="false" data-i18n="tabMedia"></button>
+    <button role="tab" class="tab" data-page="pcr" aria-selected="false" data-i18n="tabPcr"></button>
+    <button role="tab" class="tab" data-page="elisa" aria-selected="false" data-i18n="tabElisa"></button>
     <button role="tab" class="tab" data-page="quiz" aria-selected="false" data-i18n="tabQuiz"></button>
   </nav>
   <div class="lang" role="group" data-i18n-aria="langAria">
@@ -225,6 +227,86 @@
       <div class="journal-actions"><button class="ghost-btn" id="procNew" data-i18n="procNew"></button></div>
       <details class="method" id="procTheory" hidden><summary id="procTheorySum"></summary><ul id="procTheoryList"></ul></details>
     </div>
+  </aside>
+</main>
+
+<!-- ============ ПЦР ============ -->
+<main class="page molec" id="pagePcr" hidden>
+  <aside class="shelf">
+    <div class="modes two" id="pcrModes" role="group">
+      <button type="button" data-mode="set" aria-pressed="true" data-i18n="pcrModeSet"></button>
+      <button type="button" data-mode="read" aria-pressed="false" data-i18n="pcrModeRead"></button>
+    </div>
+    <div id="pcrSetBox">
+      <h2 class="h" data-i18n="pcrCompH"></h2>
+      <div id="pcrComps"></div>
+      <h2 class="h" data-i18n="pcrCtrlH"></h2>
+      <div id="pcrCtrls"></div>
+      <h2 class="h" data-i18n="pcrProgH"></h2>
+      <div class="prog">
+        <label><span data-i18n="pcrDen"></span><select id="pcrDen"></select></label>
+        <label><span data-i18n="pcrAnn"></span><span class="unit"><input id="pcrAnn" type="number" min="40" max="72" step="1" inputmode="numeric"> °C</span></label>
+        <label><span data-i18n="pcrExt"></span><select id="pcrExt"></select></label>
+        <label><span data-i18n="pcrCyc"></span><span class="unit"><input id="pcrCyc" type="number" min="10" max="50" step="1" inputmode="numeric"></span></label>
+      </div>
+      <p class="hint-note" data-i18n="pcrTm"></p>
+      <button class="primary wide" id="pcrRun" disabled data-i18n="pcrRun"></button>
+    </div>
+    <p class="hint-note" id="pcrReadHelp" hidden data-i18n="pcrReadHelp"></p>
+  </aside>
+  <section class="bench">
+    <p class="task" id="pcrTask"></p>
+    <figure class="media-fig"><canvas id="pcrGel"></canvas><figcaption data-i18n="gelCap"></figcaption></figure>
+  </section>
+  <aside class="journal">
+    <div class="q-score" id="pcrScore"></div>
+    <div id="pcrAnsBox" hidden>
+      <h2 class="h" data-i18n="pcrAnsH"></h2>
+      <div id="pcrAns"></div>
+      <button class="primary wide" id="pcrCheck" disabled data-i18n="mediaCheck"></button>
+    </div>
+    <section class="result" id="pcrResult" hidden aria-live="polite"></section>
+    <div class="journal-actions"><button class="ghost-btn" id="pcrNew" data-i18n="procNew"></button></div>
+    <details class="method"><summary data-i18n="pcrTheoryH"></summary><ul class="theory" id="pcrTheory"></ul></details>
+  </aside>
+</main>
+
+<!-- ============ ИФА ============ -->
+<main class="page molec" id="pageElisa" hidden>
+  <aside class="shelf">
+    <div class="modes two" id="elisaModes" role="group">
+      <button type="button" data-mode="set" aria-pressed="true" data-i18n="elisaModeSet"></button>
+      <button type="button" data-mode="read" aria-pressed="false" data-i18n="elisaModeRead"></button>
+    </div>
+    <div id="elisaSetBox">
+      <h2 class="h" data-i18n="elisaShelfH"></h2>
+      <div class="step-btns" id="elisaShelf"></div>
+      <div class="journal-actions"><button class="ghost-btn" id="elisaUndo" data-i18n="elisaUndo"></button></div>
+    </div>
+    <p class="hint-note" id="elisaReadHelp" hidden data-i18n="elisaReadHelp"></p>
+  </aside>
+  <section class="bench">
+    <p class="task" id="elisaTask"></p>
+    <h2 class="h proc-log-h" id="elisaProtoH" data-i18n="procLogH"></h2>
+    <ol class="proc-log" id="elisaProto"></ol>
+    <figure class="media-fig elisa-fig"><canvas id="elisaPlate"></canvas><figcaption data-i18n="plateCap"></figcaption></figure>
+    <table class="od-table" id="elisaTable" hidden></table>
+  </section>
+  <aside class="journal">
+    <div class="q-score" id="elisaScore"></div>
+    <div id="elisaAnsBox" hidden>
+      <h2 class="h" data-i18n="elisaValidQ"></h2>
+      <fieldset class="chips" id="elisaValidOpts"></fieldset>
+      <div id="elisaDetail" hidden>
+        <label class="cut-row"><span data-i18n="elisaCutQ"></span><input id="elisaCut" inputmode="decimal" autocomplete="off"></label>
+        <h2 class="h" data-i18n="elisaClsQ"></h2>
+        <div id="elisaSamples"></div>
+      </div>
+      <button class="primary wide" id="elisaCheck" disabled data-i18n="mediaCheck"></button>
+    </div>
+    <section class="result" id="elisaResult" hidden aria-live="polite"></section>
+    <div class="journal-actions"><button class="ghost-btn" id="elisaNew" data-i18n="procNew"></button></div>
+    <details class="method"><summary data-i18n="elisaTheoryH"></summary><ul class="theory" id="elisaTheory"></ul></details>
   </aside>
 </main>
 

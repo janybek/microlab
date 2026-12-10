@@ -3,6 +3,8 @@ import { initLab } from './lab.js';
 import { initQuiz } from './quiz.js';
 import { initCatalase } from './catalase.js';
 import { initMedia } from './media.js';
+import { initPcr } from './pcr.js';
+import { initElisa } from './elisa.js';
 import { t, lang, setLang, onLang, applyStatic } from './i18n.js';
 
 /** Подключает кнопки объективов, масло, микровинт и клавиатуру к микроскопу. */
@@ -80,8 +82,10 @@ const quizScope = bindScope(document.querySelector('[data-scope="quiz"]'), docum
 const quiz = initQuiz(quizScope.scope, quizScope.refresh);
 const cat = initCatalase();
 const media = initMedia();
+const pcr = initPcr();
+const elisa = initElisa();
 
-const PAGES = { lab: 'pageLab', cat: 'pageCat', media: 'pageMedia', quiz: 'pageQuiz' };
+const PAGES = { lab: 'pageLab', cat: 'pageCat', media: 'pageMedia', pcr: 'pagePcr', elisa: 'pageElisa', quiz: 'pageQuiz' };
 function showPage(page) {
   if (!PAGES[page]) page = 'lab';
   document.querySelectorAll('.tab').forEach((x) => x.setAttribute('aria-selected', String(x.dataset.page === page)));
@@ -90,6 +94,8 @@ function showPage(page) {
   if (page === 'quiz') quiz.start();
   if (page === 'cat') requestAnimationFrame(cat.redraw);
   if (page === 'media') requestAnimationFrame(media.redraw);
+  if (page === 'pcr') requestAnimationFrame(pcr.redraw);
+  if (page === 'elisa') requestAnimationFrame(elisa.redraw);
   if (location.hash.slice(1) !== page) history.replaceState(null, '', `#${page}`);
 }
 document.querySelectorAll('.tab').forEach((tb) => tb.addEventListener('click', () => showPage(tb.dataset.page)));

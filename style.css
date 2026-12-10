@@ -223,15 +223,38 @@ i, .la { font-family: var(--la); font-style: italic; }
 #mediaTheoryList { padding-left: 18px; }
 #mediaTheoryList li { margin-bottom: 6px; }
 
+
+/* ПЦР и ИФА */
+.molec { grid-template-columns: 300px 1fr 380px; }
+.modes.two { grid-template-columns: 1fr 1fr; }
+.prog { display: grid; gap: 8px; margin-bottom: 8px; }
+.prog label { display: grid; grid-template-columns: 1fr 120px; align-items: center; gap: 8px; font-size: 14px; }
+.prog select, .prog input, .cut-row input { font: 14px var(--num); padding: 5px 7px; border: 1px solid var(--line); border-radius: 8px; background: #fff; width: 100%; }
+.prog .unit { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--ink-soft); }
+.hint-note { font-size: 13px; color: var(--ink-soft); margin: 4px 0 10px; }
+.step-btns { display: grid; gap: 6px; }
+.step-btns .ghost-btn { text-align: left; padding: 8px 11px; font-size: 14px; }
+.proc-log.err li { color: #FFB59C; }
+.elisa-fig canvas { height: min(40vh, 360px); min-height: 220px; }
+.od-table { border-collapse: collapse; font-size: 13.5px; align-self: center; }
+.od-table th, .od-table td { padding: 3px 14px; border-bottom: 1px solid rgba(255,255,255,.1); text-align: left; }
+.od-table th { color: #A99FB5; font-weight: 600; }
+.od-table td:last-child { font-family: var(--num); color: #F3DFB6; text-align: right; }
+.cut-row { display: grid; grid-template-columns: auto 110px; gap: 8px; align-items: center; font-weight: 600; margin: 4px 0 12px; }
+.theory { padding-left: 18px; }
+.theory li { margin-bottom: 6px; }
+
 @media (max-width: 1100px) {
-  .lab, .cat, .media { grid-template-columns: 260px 1fr; }
-  .lab .journal, .cat .journal, .media .journal { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
+  .lab, .cat, .media, .molec { grid-template-columns: 260px 1fr; }
+  .lab .journal, .cat .journal, .media .journal, .molec .journal { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
   .cat-stage { grid-template-columns: 1fr; }
   .scope { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
   body { font-size: 14.5px; }
-  .lab, .quiz, .cat, .media { grid-template-columns: 1fr; }
+  .lab, .quiz, .cat, .media, .molec { grid-template-columns: 1fr; }
+  .molec .journal { grid-column: auto; }
+  .elisa-fig canvas { height: 34vh; min-height: 200px; }
   .media .shelf { padding: 10px 10px 8px; }
   .media .shelf .h { display: none; }
   .modes { margin-bottom: 8px; }
