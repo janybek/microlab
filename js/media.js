@@ -4,6 +4,7 @@ import { t, tr, lang, onLang } from './i18n.js';
 import { ORGS, TOPICS, HISS_SUGARS } from './media-data.js';
 import { drawSpecimen } from './media-draw.js';
 import { initUnknown } from './unknown.js';
+import { initProc } from './proc.js';
 
 const READ = TOPICS.filter((x) => x.read);
 const topicOf = (key) => TOPICS.find((x) => x.key === key);
@@ -171,24 +172,27 @@ export function initMedia() {
 
   /* ---------- Режимы: «Прочитай результат» / «Неизвестная культура» ---------- */
   const unk = initUnknown();
+  const proc = initProc();
+  const MODES = {
+    read: { list: 'mediaTopics', bench: 'readBench', journal: 'readJournal', h: 'mediaTopicsH', redraw: draw },
+    unk: { list: 'unkTests', bench: 'unkBench', journal: 'unkJournal', h: 'unkTestsH', redraw: unk.redraw },
+    proc: { list: 'procTests', bench: 'procBench', journal: 'procJournal', h: 'procTestsH', redraw: proc.redraw },
+  };
   let mode = 'read';
   function setMode(m) {
     mode = m;
-    const u = m === 'unk';
     document.querySelectorAll('#mediaModes button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
-    $('mediaTopics').hidden = u; $('unkTests').hidden = !u;
-    $('readBench').hidden = u; $('unkBench').hidden = !u;
-    $('readJournal').hidden = u; $('unkJournal').hidden = !u;
-    $('mediaListH').textContent = t(u ? 'unkTestsH' : 'mediaTopicsH');
-    requestAnimationFrame(u ? unk.redraw : draw);
+    for (const [k, x] of Object.entries(MODES)) for (const id of [x.list, x.bench, x.journal]) $(id).hidden = k !== m;
+    $('mediaListH').textContent = t(MODES[m].h);
+    requestAnimationFrame(MODES[m].redraw);
   }
   $('mediaModes').addEventListener('click', (e) => { const b = e.target.closest('button[data-mode]'); if (b) setMode(b.dataset.mode); });
-  onLang(() => { $('mediaListH').textContent = t(mode === 'unk' ? 'unkTestsH' : 'mediaTopicsH'); });
+  onLang(() => { $('mediaListH').textContent = t(MODES[mode].h); });
   setMode('read');
 
   window.__media = {
-    st, ORGS, TOPICS, unk: unk.api, redraw: () => { draw(); unk.redraw(); },
+    st, ORGS, TOPICS, unk: unk.api, proc: proc.api, redraw: () => { draw(); unk.redraw(); proc.redraw(); },
     current: () => (st.task ? { topic: st.task.topic, org: st.task.org.id, answer: st.task.out } : { topic: 'overview' }),
   };
-  return { redraw: () => { draw(); unk.redraw(); } };
+  return { redraw: () => { draw(); unk.redraw(); proc.redraw(); } };
 }

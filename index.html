@@ -161,10 +161,12 @@
     <div class="modes" id="mediaModes" role="group">
       <button type="button" data-mode="read" aria-pressed="true" data-i18n="modeRead"></button>
       <button type="button" data-mode="unk" aria-pressed="false" data-i18n="modeUnk"></button>
+      <button type="button" data-mode="proc" aria-pressed="false" data-i18n="modeProc"></button>
     </div>
     <h2 class="h" id="mediaListH"></h2>
     <div class="topic-list" id="mediaTopics"></div>
     <div class="topic-list" id="unkTests" hidden></div>
+    <div class="topic-list" id="procTests" hidden></div>
   </aside>
 
   <section class="bench">
@@ -177,6 +179,12 @@
       <p class="unk-empty" id="unkEmpty" data-i18n="unkEmpty"></p>
       <div class="unk-results" id="unkResults"></div>
       <p class="unk-note" data-i18n="mediaSchematic"></p>
+    </div>
+    <div id="procBench" class="mode-box" hidden>
+      <p class="task" id="procCase"></p>
+      <h2 class="h proc-log-h" id="procLogH" data-i18n="procLogH"></h2>
+      <ol class="proc-log" id="procLog"></ol>
+      <figure class="media-fig proc-fig" id="procFig" hidden><canvas id="procCanvas"></canvas><figcaption data-i18n="mediaSchematic"></figcaption></figure>
     </div>
   </section>
 
@@ -199,6 +207,23 @@
       <section class="result" id="unkResult" hidden aria-live="polite"></section>
       <div class="journal-actions"><button class="primary" id="unkNext" data-i18n="unkNext"></button></div>
       <details class="method" id="unkSchemeBox" hidden open><summary data-i18n="unkSchemeH"></summary><p id="unkScheme"></p></details>
+    </div>
+    <div id="procJournal" hidden>
+      <div class="q-score" id="procScore"></div>
+      <div id="procStepBox">
+        <h2 class="h" id="procStepN"></h2>
+        <p class="proc-q" id="procStepQ"></p>
+        <div id="procOpts"></div>
+        <button class="primary wide" id="procNextStep" disabled data-i18n="procNextStep"></button>
+      </div>
+      <div id="procAnswer" hidden>
+        <h2 class="h" data-i18n="procReadQ"></h2>
+        <div id="procAnsOpts"></div>
+        <button class="primary wide" id="procCheck" disabled data-i18n="mediaCheck"></button>
+      </div>
+      <section class="result" id="procResult" hidden aria-live="polite"></section>
+      <div class="journal-actions"><button class="ghost-btn" id="procNew" data-i18n="procNew"></button></div>
+      <details class="method" id="procTheory" hidden><summary id="procTheorySum"></summary><ul id="procTheoryList"></ul></details>
     </div>
   </aside>
 </main>
