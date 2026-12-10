@@ -25,7 +25,7 @@ const PLATE_MEDIUM = { hemo: 'blood', bacsxt: 'blood', mac: 'mac', emb: 'emb', m
 
 export function drawSpecimen(ctx, rect, task, L) {
   const kind = { hemo: 'plate', mac: 'plate', emb: 'plate', msa: 'plate', bacsxt: 'plate', novo: 'plate',
-    coag: 'coag', oxid: 'paper', salt: 'broth', ftm: 'broth', cit: 'slant', mot: 'stab', hiss: 'rack' }[task.topic];
+    coag: 'coag', oxid: 'paper', cat: 'slide', salt: 'broth', ftm: 'broth', cit: 'slant', mot: 'stab', hiss: 'rack' }[task.topic];
   ctx.save();
   if (kind === 'plate') drawPlate(ctx, rect, task);
   else if (kind === 'coag') drawCoag(ctx, rect, task);
@@ -34,6 +34,7 @@ export function drawSpecimen(ctx, rect, task, L) {
   else if (kind === 'slant') drawSlant(ctx, rect, task);
   else if (kind === 'stab') drawStab(ctx, rect, task);
   else if (kind === 'rack') drawRack(ctx, rect, task);
+  else if (kind === 'slide') drawCatSlide(ctx, rect, task);
   ctx.restore();
 }
 
@@ -338,6 +339,29 @@ function drawRack(ctx, rect, task) {
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     ctx.fillText(s[0].toUpperCase() + s.slice(1), t.x + w / 2, t.y + h + w * 0.25);
   });
+}
+
+/** Каталаза на стекле: капля 3 % H₂O₂ на колонии, пузырьки — если каталаза есть. */
+function drawCatSlide(ctx, rect, task) {
+  const rand = rng(task.seed);
+  const gw = Math.min(rect.w * 0.9, rect.h * 2.6), gh = gw * 0.36;
+  const gx = rect.x + (rect.w - gw) / 2, gy = rect.y + (rect.h - gh) / 2;
+  ctx.fillStyle = 'rgba(214,230,240,0.22)'; ctx.strokeStyle = 'rgba(230,240,248,0.6)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(gx, gy, gw, gh, 4); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fillRect(gx, gy, gw * 0.16, gh);
+  const cx = gx + gw * 0.58, cy = gy + gh / 2, R = gh * 0.4;
+  ctx.fillStyle = task.org.colony;
+  ctx.beginPath(); ctx.ellipse(cx, cy, R * 0.32, R * 0.26, 0, 0, Math.PI * 2); ctx.fill();
+  const dg = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.05, cx, cy, R);
+  dg.addColorStop(0, 'rgba(255,255,255,0.55)'); dg.addColorStop(0.5, 'rgba(210,230,245,0.22)'); dg.addColorStop(1, 'rgba(190,215,235,0.35)');
+  ctx.fillStyle = dg; ctx.beginPath(); ctx.ellipse(cx, cy, R, R * 0.82, 0, 0, Math.PI * 2); ctx.fill();
+  if (task.out !== 'pos') return;
+  for (let i = 0; i < 70; i++) {
+    const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * 0.85;
+    const x = cx + Math.cos(a) * d * R, y = cy + Math.sin(a) * d * R * 0.8, r = R * (0.04 + rand() * 0.11);
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = Math.max(1, r * 0.18); ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
 }
 
 function shade(color, d) {

@@ -158,16 +158,30 @@
 <!-- ============ СРЕДЫ И ТЕСТЫ ============ -->
 <main class="page media" id="pageMedia" hidden>
   <aside class="shelf media-topics">
-    <h2 class="h" data-i18n="mediaTopicsH"></h2>
+    <div class="modes" id="mediaModes" role="group">
+      <button type="button" data-mode="read" aria-pressed="true" data-i18n="modeRead"></button>
+      <button type="button" data-mode="unk" aria-pressed="false" data-i18n="modeUnk"></button>
+    </div>
+    <h2 class="h" id="mediaListH"></h2>
     <div class="topic-list" id="mediaTopics"></div>
+    <div class="topic-list" id="unkTests" hidden></div>
   </aside>
 
   <section class="bench">
-    <p class="task" id="mediaTask"></p>
-    <figure class="media-fig"><canvas id="mediaCanvas"></canvas><figcaption data-i18n="mediaSchematic"></figcaption></figure>
+    <div id="readBench" class="mode-box">
+      <p class="task" id="mediaTask"></p>
+      <figure class="media-fig"><canvas id="mediaCanvas"></canvas><figcaption data-i18n="mediaSchematic"></figcaption></figure>
+    </div>
+    <div id="unkBench" class="mode-box" hidden>
+      <p class="task" id="unkCase"></p>
+      <p class="unk-empty" id="unkEmpty" data-i18n="unkEmpty"></p>
+      <div class="unk-results" id="unkResults"></div>
+      <p class="unk-note" data-i18n="mediaSchematic"></p>
+    </div>
   </section>
 
   <aside class="journal">
+    <div id="readJournal">
     <div class="q-score" id="mediaScore"></div>
     <div id="mediaQ">
       <h2 class="h" id="mediaQText"></h2>
@@ -177,6 +191,15 @@
     <section class="result" id="mediaResult" hidden aria-live="polite"></section>
     <div class="journal-actions"><button class="primary" id="mediaNext" hidden data-i18n="mediaNext"></button></div>
     <details class="method" id="mediaTheory"><summary id="mediaTheorySum"></summary><ul id="mediaTheoryList"></ul></details>
+    </div>
+    <div id="unkJournal" hidden>
+      <div class="q-score" id="unkScore"></div>
+      <h2 class="h" id="unkQ"></h2>
+      <div class="species" id="unkOptions"></div>
+      <section class="result" id="unkResult" hidden aria-live="polite"></section>
+      <div class="journal-actions"><button class="primary" id="unkNext" data-i18n="unkNext"></button></div>
+      <details class="method" id="unkSchemeBox" hidden open><summary data-i18n="unkSchemeH"></summary><p id="unkScheme"></p></details>
+    </div>
   </aside>
 </main>
 

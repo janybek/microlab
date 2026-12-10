@@ -3,6 +3,7 @@
 import { t, tr, lang, onLang } from './i18n.js';
 import { ORGS, TOPICS, HISS_SUGARS } from './media-data.js';
 import { drawSpecimen } from './media-draw.js';
+import { initUnknown } from './unknown.js';
 
 const READ = TOPICS.filter((x) => x.read);
 const topicOf = (key) => TOPICS.find((x) => x.key === key);
@@ -82,7 +83,7 @@ export function initMedia() {
     const item = (key, fx, name) => `<button type="button" data-topic="${key}" aria-pressed="${st.topic === key}">
       <img src="shell/icons/fx/fx_${fx}.svg" alt=""><span>${name}</span></button>`;
     $('mediaTopics').innerHTML = item('all', 'petri', t('mediaAll')) +
-      TOPICS.map((x) => item(x.key, x.fx, esc(tr(x)))).join('');
+      TOPICS.filter((x) => !x.unkOnly).map((x) => item(x.key, x.fx, esc(tr(x)))).join('');
   }
   function optionsHtml(tp) {
     const lock = st.checked ? ' disabled' : '';
@@ -168,9 +169,26 @@ export function initMedia() {
   onLang(render);
   newTask();
 
+  /* ---------- Режимы: «Прочитай результат» / «Неизвестная культура» ---------- */
+  const unk = initUnknown();
+  let mode = 'read';
+  function setMode(m) {
+    mode = m;
+    const u = m === 'unk';
+    document.querySelectorAll('#mediaModes button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+    $('mediaTopics').hidden = u; $('unkTests').hidden = !u;
+    $('readBench').hidden = u; $('unkBench').hidden = !u;
+    $('readJournal').hidden = u; $('unkJournal').hidden = !u;
+    $('mediaListH').textContent = t(u ? 'unkTestsH' : 'mediaTopicsH');
+    requestAnimationFrame(u ? unk.redraw : draw);
+  }
+  $('mediaModes').addEventListener('click', (e) => { const b = e.target.closest('button[data-mode]'); if (b) setMode(b.dataset.mode); });
+  onLang(() => { $('mediaListH').textContent = t(mode === 'unk' ? 'unkTestsH' : 'mediaTopicsH'); });
+  setMode('read');
+
   window.__media = {
-    st, ORGS, TOPICS, redraw: draw,
+    st, ORGS, TOPICS, unk: unk.api, redraw: () => { draw(); unk.redraw(); },
     current: () => (st.task ? { topic: st.task.topic, org: st.task.org.id, answer: st.task.out } : { topic: 'overview' }),
   };
-  return { redraw: draw };
+  return { redraw: () => { draw(); unk.redraw(); } };
 }

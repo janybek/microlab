@@ -8,50 +8,93 @@
 // colony — цвет колоний на неокрашивающих средах; mucoid — слизистые колонии; pigment — сине-зелёный пигмент.
 
 export const ORGS = [
-  { id: 'ecol', la: 'Escherichia coli', gram: '-', colony: '#E9DCC8',
-    results: { mac: 'lacPosPpt', emb: 'sheen', msa: 'none', hemo: 'gamma', oxid: 'neg', cit: 'neg', mot: 'pos', ftm: 'facult',
+  { id: 'ecol', morph: 'gnr', mat: 'urine', la: 'Escherichia coli', gram: '-', colony: '#E9DCC8',
+    results: { cat: 'pos', mac: 'lacPosPpt', emb: 'sheen', msa: 'none', hemo: 'gamma', oxid: 'neg', cit: 'neg', mot: 'pos', ftm: 'facult',
       hiss: { glu: 'AG', lac: 'AG', suc: null, mal: 'AG', man: 'AG' } } },
-  { id: 'kpne', la: 'Klebsiella pneumoniae', gram: '-', colony: '#EFE6D6', mucoid: true,
-    results: { mac: 'lacPos', emb: 'lacPos', msa: 'none', hemo: 'gamma', oxid: 'neg', cit: 'pos', mot: 'neg', ftm: 'facult',
+  { id: 'kpne', morph: 'gnr', mat: 'sputum', la: 'Klebsiella pneumoniae', gram: '-', colony: '#EFE6D6', mucoid: true,
+    results: { cat: 'pos', mac: 'lacPos', emb: 'lacPos', msa: 'none', hemo: 'gamma', oxid: 'neg', cit: 'pos', mot: 'neg', ftm: 'facult',
       hiss: { glu: 'AG', lac: 'AG', suc: 'AG', mal: 'AG', man: 'AG' } } },
-  { id: 'eaer', la: 'Enterobacter aerogenes', gram: '-', colony: '#EBE0CE',
-    results: { mac: 'lacPos', emb: 'lacPos', msa: 'none', hemo: 'gamma', oxid: 'neg', cit: 'pos', mot: 'pos', ftm: 'facult',
+  { id: 'eaer', morph: 'gnr', mat: 'urine', la: 'Enterobacter aerogenes', gram: '-', colony: '#EBE0CE',
+    results: { cat: 'pos', mac: 'lacPos', emb: 'lacPos', msa: 'none', hemo: 'gamma', oxid: 'neg', cit: 'pos', mot: 'pos', ftm: 'facult',
       hiss: { glu: 'AG', lac: 'AG', suc: 'AG', mal: 'AG', man: 'AG' } } },
-  { id: 'pvul', la: 'Proteus vulgaris', gram: '-', colony: '#E6DCCB',
-    results: { mac: 'lacNeg', emb: 'lacNeg', msa: 'none', hemo: 'gamma', oxid: 'neg', cit: 'neg', mot: 'pos', ftm: 'facult',
+  { id: 'pvul', morph: 'gnr', mat: 'urine', la: 'Proteus vulgaris', gram: '-', colony: '#E6DCCB',
+    results: { cat: 'pos', mac: 'lacNeg', emb: 'lacNeg', msa: 'none', hemo: 'gamma', oxid: 'neg', cit: 'neg', mot: 'pos', ftm: 'facult',
       hiss: { glu: 'AG', lac: 'neg', suc: 'A', mal: 'A', man: 'neg' } } },
-  { id: 'styp', la: 'Salmonella Typhimurium', gram: '-', colony: '#E8DDCB',
-    results: { mac: 'lacNeg', emb: 'lacNeg', msa: 'none', hemo: 'gamma', oxid: 'neg', cit: 'pos', mot: 'pos', ftm: 'facult',
+  { id: 'styp', morph: 'gnr', mat: 'stool', la: 'Salmonella Typhimurium', gram: '-', colony: '#E8DDCB',
+    results: { cat: 'pos', mac: 'lacNeg', emb: 'lacNeg', msa: 'none', hemo: 'gamma', oxid: 'neg', cit: 'pos', mot: 'pos', ftm: 'facult',
       hiss: { glu: 'AG', lac: 'neg', suc: 'neg', mal: 'AG', man: 'AG' } } },
-  { id: 'sfle', la: 'Shigella flexneri', gram: '-', colony: '#E9E0CF',
-    results: { mac: 'lacNeg', emb: 'lacNeg', msa: 'none', hemo: 'gamma', oxid: 'neg', cit: 'neg', mot: 'neg', ftm: 'facult',
+  { id: 'sfle', morph: 'gnr', mat: 'stool', la: 'Shigella flexneri', gram: '-', colony: '#E9E0CF',
+    results: { cat: 'pos', mac: 'lacNeg', emb: 'lacNeg', msa: 'none', hemo: 'gamma', oxid: 'neg', cit: 'neg', mot: 'neg', ftm: 'facult',
       hiss: { glu: 'A', lac: 'neg', suc: 'neg', mal: null, man: 'A' } } },
-  { id: 'paer', la: 'Pseudomonas aeruginosa', gram: '-', colony: '#D9E2C6', pigment: true,
-    results: { mac: 'lacNeg', emb: 'lacNeg', msa: 'none', hemo: 'beta', oxid: 'pos', cit: 'pos', mot: 'pos', ftm: 'aerobe',
+  { id: 'paer', morph: 'gnr', mat: 'wound', la: 'Pseudomonas aeruginosa', gram: '-', colony: '#D9E2C6', pigment: true,
+    results: { cat: 'pos', mac: 'lacNeg', emb: 'lacNeg', msa: 'none', hemo: 'beta', oxid: 'pos', cit: 'pos', mot: 'pos', ftm: 'aerobe',
       hiss: { glu: 'neg', lac: 'neg', suc: 'neg', mal: 'neg', man: 'neg' } } },
-  { id: 'saur', la: 'Staphylococcus aureus', gram: '+', colony: '#E9C46A',
-    results: { mac: 'none', emb: 'none', msa: 'yellow', hemo: 'beta', coag: 'pos', mot: 'neg', ftm: 'facult' } },
-  { id: 'sepi', la: 'Staphylococcus epidermidis', gram: '+', colony: '#F3EFE4',
-    results: { mac: 'none', emb: 'none', msa: 'red', hemo: 'gamma', coag: 'neg', novo: 'S', mot: 'neg', ftm: 'facult' } },
-  { id: 'ssap', la: 'Staphylococcus saprophyticus', gram: '+', colony: '#F1ECDF',
-    results: { mac: 'none', emb: 'none', hemo: 'gamma', coag: 'neg', novo: 'R', mot: 'neg', ftm: 'facult' } },
-  { id: 'spyo', la: 'Streptococcus pyogenes', gram: '+', colony: '#DAD6CC', small: true,
-    results: { mac: 'none', emb: 'none', msa: 'none', hemo: 'beta', bacsxt: 'SR', salt: 'neg', mot: 'neg' } },
-  { id: 'saga', la: 'Streptococcus agalactiae', gram: '+', colony: '#DDD9CF', small: true,
-    results: { mac: 'none', emb: 'none', msa: 'none', hemo: 'beta', bacsxt: 'RR', mot: 'neg' } },
-  { id: 'spne', la: 'Streptococcus pneumoniae', gram: '+', colony: '#D5D3C6', small: true,
-    results: { mac: 'none', emb: 'none', msa: 'none', hemo: 'alpha', salt: 'neg', mot: 'neg' } },
-  { id: 'efae', la: 'Enterococcus faecalis', gram: '+', colony: '#D8D5CB', small: true,
-    results: { hemo: 'gamma', salt: 'pos', mot: 'neg' } },
-  { id: 'cper', la: 'Clostridium perfringens', gram: '+', colony: '#D9D3C4',
-    results: { ftm: 'anaerobe' } },
+  { id: 'saur', morph: 'gpcl', mat: 'pus', la: 'Staphylococcus aureus', gram: '+', colony: '#E9C46A',
+    results: { cat: 'pos', mac: 'none', emb: 'none', msa: 'yellow', hemo: 'beta', coag: 'pos', mot: 'neg', ftm: 'facult' } },
+  { id: 'sepi', morph: 'gpcl', mat: 'blood', la: 'Staphylococcus epidermidis', gram: '+', colony: '#F3EFE4',
+    results: { cat: 'pos', mac: 'none', emb: 'none', msa: 'red', hemo: 'gamma', coag: 'neg', novo: 'S', mot: 'neg', ftm: 'facult' } },
+  { id: 'ssap', morph: 'gpcl', mat: 'urine', la: 'Staphylococcus saprophyticus', gram: '+', colony: '#F1ECDF',
+    results: { cat: 'pos', mac: 'none', emb: 'none', hemo: 'gamma', coag: 'neg', novo: 'R', mot: 'neg', ftm: 'facult' } },
+  { id: 'spyo', morph: 'gpch', mat: 'throat', la: 'Streptococcus pyogenes', gram: '+', colony: '#DAD6CC', small: true,
+    results: { cat: 'neg', mac: 'none', emb: 'none', msa: 'none', hemo: 'beta', bacsxt: 'SR', salt: 'neg', mot: 'neg' } },
+  { id: 'saga', morph: 'gpch', mat: 'vagina', la: 'Streptococcus agalactiae', gram: '+', colony: '#DDD9CF', small: true,
+    results: { cat: 'neg', mac: 'none', emb: 'none', msa: 'none', hemo: 'beta', bacsxt: 'RR', mot: 'neg' } },
+  { id: 'spne', morph: 'gpch', mat: 'sputum', la: 'Streptococcus pneumoniae', gram: '+', colony: '#D5D3C6', small: true,
+    results: { cat: 'neg', mac: 'none', emb: 'none', msa: 'none', hemo: 'alpha', salt: 'neg', mot: 'neg' } },
+  { id: 'efae', morph: 'gpch', mat: 'urine', la: 'Enterococcus faecalis', gram: '+', colony: '#D8D5CB', small: true,
+    results: { cat: 'neg', hemo: 'gamma', salt: 'pos', mot: 'neg' } },
+  { id: 'cper', morph: 'gpr', mat: 'wound', la: 'Clostridium perfringens', gram: '+', colony: '#D9D3C4',
+    results: { cat: 'neg', ftm: 'anaerobe' } },
 ];
+
+// Окраска по Граму (дана в задаче «Неизвестная культура») и материал.
+export const MORPHS = {
+  gnr: { ru: 'грамотрицательные палочки', en: 'gram-negative rods' },
+  gpcl: { ru: 'грамположительные кокки, гроздья', en: 'gram-positive cocci in clusters' },
+  gpch: { ru: 'грамположительные кокки, пары и цепочки', en: 'gram-positive cocci in pairs and chains' },
+  gpr: { ru: 'крупные грамположительные палочки', en: 'large gram-positive rods' },
+};
+export const MATERIALS = {
+  urine: { ru: 'моча', en: 'urine' }, sputum: { ru: 'мокрота', en: 'sputum' }, stool: { ru: 'кал', en: 'stool' },
+  wound: { ru: 'отделяемое раны', en: 'wound discharge' }, pus: { ru: 'гной', en: 'pus' }, blood: { ru: 'кровь (катетер)', en: 'blood (catheter)' },
+  throat: { ru: 'мазок из зева', en: 'throat swab' }, vagina: { ru: 'мазок из влагалища беременной', en: 'vaginal swab of a pregnant woman' },
+};
+// Тесты в «Неизвестной культуре» — в порядке, как их обычно ставят.
+export const UNK_TESTS = ['cat', 'hemo', 'mac', 'emb', 'msa', 'coag', 'novo', 'bacsxt', 'salt', 'oxid', 'cit', 'mot', 'ftm', 'hiss'];
+// Что надо сделать раньше (по методичке). Замечание показывается, если порядок нарушен.
+export const PREREQ = {
+  coag: { need: 'cat', ru: 'Коагулазу ставят стафилококкам: сначала каталаза.', en: 'Coagulase is for staphylococci: do catalase first.' },
+  novo: { need: 'coag', ru: 'Новобиоцин — для коагулазоотрицательных стафилококков: сначала коагулаза.', en: 'Novobiocin is for coagulase-negative staphylococci: do coagulase first.' },
+  bacsxt: { need: 'hemo', ru: 'Бацитрацин/SXT ставят только β-гемолитическим стрептококкам: сначала определите гемолиз.', en: 'Bacitracin/SXT is only for β-hemolytic streptococci: check hemolysis first.' },
+  salt: { need: 'cat', ru: 'Солевой бульон — для каталазоотрицательных кокков: сначала каталаза (стафилококки тоже растут при соли).', en: 'Salt broth is for catalase-negative cocci: do catalase first (staphylococci grow in salt too).' },
+};
+// Тесты схемы каждой группы (в порядке схемы): из них считается «хватило бы N тестов».
+export const SCHEME_TESTS = {
+  gnr: ['oxid', 'mac', 'emb', 'cit', 'mot', 'hiss'],
+  gpcl: ['coag', 'novo', 'msa'],
+  gpch: ['hemo', 'bacsxt', 'salt'],
+  gpr: ['ftm'],
+};
+// Схемы определения по группам — показываются после ответа.
+export const SCHEMES = {
+  gnr: { ru: 'Оксидаза: + → Pseudomonas. − → MacConkey/EMB (лактоза): лактоза + → подвижность и цитрат (E. coli: цитрат −; Klebsiella: неподвижна; Enterobacter: подвижен, цитрат +); лактоза − → подвижность и цитрат (Shigella: неподвижна; Salmonella: цитрат +; Proteus: цитрат −). Ряд Гисса уточняет.',
+    en: 'Oxidase: + → Pseudomonas. − → MacConkey/EMB (lactose): lactose + → motility and citrate (E. coli: citrate −; Klebsiella: non-motile; Enterobacter: motile, citrate +); lactose − → motility and citrate (Shigella: non-motile; Salmonella: citrate +; Proteus: citrate −). The sugar series confirms.' },
+  gpcl: { ru: 'Каталаза + (стафилококк) → коагулаза: + → S. aureus (на MSA — жёлтая среда); − → новобиоцин: S → S. epidermidis, R → S. saprophyticus.',
+    en: 'Catalase + (staphylococcus) → coagulase: + → S. aureus (MSA turns yellow); − → novobiocin: S → S. epidermidis, R → S. saprophyticus.' },
+  gpch: { ru: 'Каталаза − (стрептококк/энтерококк) → гемолиз: β → бацитрацин/SXT (S/R — группа A, R/R — группа B); α → S. pneumoniae (подтверждают оптохином); γ → 6,5 % NaCl: рост → Enterococcus.',
+    en: 'Catalase − (streptococcus/enterococcus) → hemolysis: β → bacitracin/SXT (S/R — group A, R/R — group B); α → S. pneumoniae (confirm with optochin); γ → 6.5 % NaCl: growth → Enterococcus.' },
+  gpr: { ru: 'Крупные грамположительные палочки из раны, каталаза − → тиогликолевая среда: рост только внизу — строгий анаэроб, Clostridium.',
+    en: 'Large gram-positive rods from a wound, catalase − → thioglycolate: growth only at the bottom — obligate anaerobe, Clostridium.' },
+};
 
 const o = (key, ru, en, mru, men) => ({ key, ru, en, mean: { ru: mru, en: men } });
 const yes = (ru, en) => ({ ru, en });
 
 // read: true — тема есть в режиме «Прочитай результат». kind — что рисовать.
 export const TOPICS = [
+  { key: 'cat', fx: 'bubbles', ru: 'Каталаза', en: 'Catalase', read: false, unkOnly: true, kind: 'slide',
+    options: [o('pos', 'Пузырьки — каталаза +', 'Bubbles — catalase +', '', ''), o('neg', 'Пузырьков нет — каталаза −', 'No bubbles — catalase −', '', '')],
+    theory: { ru: ['Подробно — в разделе «Каталазный тест».'], en: ['See the Catalase test section.'] } },
   { key: 'overview', fx: 'books', ru: 'Обзор: какие бывают среды', en: 'Overview: types of media', read: false,
     theory: {
       ru: ['<b>Среды обогащения</b> (кровяной агар, бульоны) кормят даже требовательных бактерий — на них растёт почти всё.',
