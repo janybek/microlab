@@ -2,6 +2,7 @@ import { Microscope } from './microscope.js';
 import { initLab } from './lab.js';
 import { initQuiz } from './quiz.js';
 import { initCatalase } from './catalase.js';
+import { initMedia } from './media.js';
 import { t, lang, setLang, onLang, applyStatic } from './i18n.js';
 
 /** Подключает кнопки объективов, масло, микровинт и клавиатуру к микроскопу. */
@@ -78,8 +79,9 @@ initLab(labScope.scope, labScope.refresh);
 const quizScope = bindScope(document.querySelector('[data-scope="quiz"]'), document.getElementById('quizScope'), { oil: true });
 const quiz = initQuiz(quizScope.scope, quizScope.refresh);
 const cat = initCatalase();
+const media = initMedia();
 
-const PAGES = { lab: 'pageLab', cat: 'pageCat', quiz: 'pageQuiz' };
+const PAGES = { lab: 'pageLab', cat: 'pageCat', media: 'pageMedia', quiz: 'pageQuiz' };
 function showPage(page) {
   if (!PAGES[page]) page = 'lab';
   document.querySelectorAll('.tab').forEach((x) => x.setAttribute('aria-selected', String(x.dataset.page === page)));
@@ -87,6 +89,7 @@ function showPage(page) {
   document.body.dataset.page = page;
   if (page === 'quiz') quiz.start();
   if (page === 'cat') requestAnimationFrame(cat.redraw);
+  if (page === 'media') requestAnimationFrame(media.redraw);
   if (location.hash.slice(1) !== page) history.replaceState(null, '', `#${page}`);
 }
 document.querySelectorAll('.tab').forEach((tb) => tb.addEventListener('click', () => showPage(tb.dataset.page)));

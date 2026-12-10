@@ -183,15 +183,41 @@ i, .la { font-family: var(--la); font-style: italic; }
 
 .foot { padding: 6px 20px; font-size: 12px; color: var(--ink-soft); background: #fff; border-top: 1px solid var(--line); }
 
+/* Среды и тесты */
+.media { grid-template-columns: 270px 1fr 380px; }
+.topic-list { display: grid; gap: 4px; }
+.topic-list button { display: grid; grid-template-columns: 22px 1fr; gap: 9px; align-items: center; text-align: left; border: 1px solid transparent;
+  background: none; border-radius: 10px; padding: 7px 9px; font-size: 14px; line-height: 1.25; }
+.topic-list button img { width: 22px; height: 22px; }
+.topic-list button:hover { background: var(--paper); }
+.topic-list button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.media-fig { margin: 0; flex: 1; display: grid; grid-template-rows: 1fr auto; gap: 6px; min-height: 0; }
+.media-fig canvas { width: 100%; height: min(62vh, 560px); min-height: 280px; }
+.media-fig figcaption { font-size: 12.5px; color: #A99FB5; text-align: center; }
+#mediaOpts { margin-bottom: 4px; }
+.hiss-row { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 8px; }
+.hiss-row .chips { margin: 0; }
+.hiss-row.wrong { background: #F8E4DC; }
+.hiss-name { font: 600 14px var(--num); }
+#mediaTheoryList { padding-left: 18px; }
+#mediaTheoryList li { margin-bottom: 6px; }
+
 @media (max-width: 1100px) {
-  .lab, .cat { grid-template-columns: 260px 1fr; }
-  .lab .journal, .cat .journal { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
+  .lab, .cat, .media { grid-template-columns: 260px 1fr; }
+  .lab .journal, .cat .journal, .media .journal { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
   .cat-stage { grid-template-columns: 1fr; }
   .scope { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
   body { font-size: 14.5px; }
-  .lab, .quiz, .cat { grid-template-columns: 1fr; }
+  .lab, .quiz, .cat, .media { grid-template-columns: 1fr; }
+  .media .shelf { padding: 10px 10px 8px; }
+  .media .shelf .h { display: none; }
+  .topic-list { display: flex; overflow-x: auto; scrollbar-width: none; gap: 6px; }
+  .topic-list button { flex: 0 0 auto; grid-template-columns: 18px auto; gap: 6px; border-color: var(--line); padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+  .topic-list button img { width: 18px; height: 18px; }
+  .media .journal { grid-column: auto; }
+  .media-fig canvas { height: 52vh; min-height: 240px; }
   .lab .bench, .cat .bench { order: 1; }
   .cat .shelf { order: 2; }
   .lab .journal, .cat .journal { order: 3; grid-column: auto; }
