@@ -3,6 +3,11 @@
 import { t, tr, lang, onLang } from './i18n.js';
 import { PCR, PCR_PATHOGENS, PCR_TEXT, PCR_THEORY } from './molec-data.js';
 
+/** После запуска: на телефоне (одна колонка) показать результат, на компьютере — блок ответа. */
+export function showNext(ansBox, stage) {
+  const oneCol = matchMedia('(max-width: 900px)').matches;
+  (oneCol ? stage : ansBox).scrollIntoView({ behavior: 'smooth', block: oneCol ? 'start' : 'nearest' });
+}
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
@@ -116,12 +121,13 @@ export function initPcr() {
     const r = simulatePcr(setup(), cs.truth);
     Object.assign(cs, { lanes: r.lanes, errors: r.errors, smear: r.smear, ran: true });
     render();
+    showNext($('pcrAnsBox'), canvas);
   });
   $('pcrModes').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-mode]');
     if (b && b.dataset.mode !== st.mode) { st.mode = b.dataset.mode; newCase(); }
   });
-  $('pcrAns').addEventListener('change', (e) => { if (e.target.name === 'pcrAns') { st.cs.ans = e.target.value; $('pcrCheck').disabled = st.cs.checked; } });
+  $('pcrAns').addEventListener('change', (e) => { if (e.target.name === 'pcrAns') { st.cs.ans = e.target.value; $('pcrCheck').disabled = st.cs.checked; $('pcrNeed').textContent = ''; } });
   $('pcrCheck').addEventListener('click', () => {
     const { cs } = st;
     if (!cs.ans || cs.checked) return;
@@ -129,6 +135,7 @@ export function initPcr() {
     st.score.done++;
     if (cs.ans === expected().ans && !cs.errors.length) st.score.ok++;
     render();
+    $('pcrResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
   $('pcrNew').addEventListener('click', () => newCase());
 
@@ -147,6 +154,7 @@ export function initPcr() {
     $('pcrAns').innerHTML = `<fieldset class="chips stack">${['pos', 'neg', 'invalid'].map((k) =>
       `<label><input type="radio" name="pcrAns" value="${k}"${cs.ans === k ? ' checked' : ''}${lock}><span>${esc(tr(PCR_TEXT.answers[k]))}</span></label>`).join('')}</fieldset>`;
     $('pcrCheck').disabled = !cs.ans || cs.checked;
+    $('pcrNeed').textContent = cs.ran && !cs.checked && !cs.ans ? t('pcrNeed') : '';
     const box = $('pcrResult');
     box.hidden = !cs.checked;
     if (cs.checked) {

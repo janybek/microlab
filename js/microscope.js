@@ -36,6 +36,7 @@ export class Microscope {
     this.focusTarget = 0.5;
     this.panX = 0; this.panY = 0;
     this.dirty = true;
+    this.ver = 0;
     new ResizeObserver(() => this.invalidate()).observe(canvas);
     this.#bindPointer();
     const tick = () => { if (this.dirty) { this.dirty = false; this.#draw(); } requestAnimationFrame(tick); };
@@ -64,8 +65,8 @@ export class Microscope {
     this.invalidate();
   }
   setObjective(o) { this.obj = o; this.invalidate(); }
-  setOil(v) { this.oil = v; this.invalidate(); }
-  setFocus(v) { this.focus = Math.min(1, Math.max(0, v)); this.invalidate(); }
+  setOil(v) { this.oil = v; this.dirty = true; }
+  setFocus(v) { this.focus = Math.min(1, Math.max(0, v)); this.dirty = true; }
   get needsOil() { return this.obj === 100 && !this.oil; }
   get sharp() { return Math.abs(this.focus - this.focusTarget) < 0.06 && !this.needsOil; }
   /** 0…1: насколько резко (для индикатора). */
@@ -77,7 +78,8 @@ export class Microscope {
     this.panY = Math.max(-WORLD, Math.min(WORLD, this.panY + fy * f));
     this.invalidate();
   }
-  invalidate() { this.dirty = true; }
+  /** Полная перерисовка (сменилась окраска, препарат, размер). */
+  invalidate() { this.ver++; this.dirty = true; }
 
   #bindPointer() {
     const c = this.canvas;
@@ -114,6 +116,27 @@ export class Microscope {
     return R / FIELD[this.obj];
   }
 
+  /** Резкий препарат рисуем в отдельный холст только когда он меняется (сдвиг, объектив, окраска).
+   *  Микровинт меняет лишь размытие готовой картинки — это один проход, а не по проходу на каждую клетку. */
+  #drawLayer(w, h, s) {
+    const key = `${w}|${h}|${this.obj}|${this.panX}|${this.panY}|${this.bg}|${this.ver}`;
+    if (this.layer && this.layerKey === key) return this.layer;
+    if (!this.layer) this.layer = document.createElement('canvas');
+    const L = this.layer;
+    if (L.width !== w || L.height !== h) { L.width = w; L.height = h; }
+    const ctx = L.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = this.bg; ctx.fillRect(0, 0, w, h);
+    ctx.translate(w / 2, h / 2); ctx.scale(s, s); ctx.translate(-this.panX, -this.panY);
+    const view = FIELD[this.obj] + 25;
+    const near = (o) => Math.abs(o.x - this.panX) < view && Math.abs(o.y - this.panY) < view;
+    const order = { epi: 0, capsule: 1, leuko: 2, spore: 4 };
+    const list = this.cells.filter(near).sort((a, b) => (order[a.kind] ?? 3) - (order[b.kind] ?? 3));
+    for (const o of list) this.#drawCell(ctx, o);
+    this.layerKey = key;
+    return L;
+  }
+
   #draw() {
     const c = this.canvas, ctx = this.ctx, dpr = devicePixelRatio;
     const w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr);
@@ -122,6 +145,7 @@ export class Microscope {
     const cx = w / 2, cy = h / 2;
     const R = Math.min(w, h) / 2 - 4 * dpr;
     const s = R / FIELD[this.obj];
+    const layer = this.#drawLayer(w, h, s);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, w, h);
@@ -130,14 +154,22 @@ export class Microscope {
     ctx.fillStyle = this.bg; ctx.fillRect(0, 0, w, h);
 
     const blur = Math.abs(this.focus - this.focusTarget) * 16 * dpr + (this.needsOil ? 6 * dpr : 0);
-    ctx.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : 'none';
-    ctx.translate(cx, cy); ctx.scale(s, s); ctx.translate(-this.panX, -this.panY);
-
-    const view = FIELD[this.obj] + 25;
-    const near = (o) => Math.abs(o.x - this.panX) < view && Math.abs(o.y - this.panY) < view;
-    const order = { epi: 0, capsule: 1, leuko: 2, spore: 4 };
-    const list = this.cells.filter(near).sort((a, b) => (order[a.kind] ?? 3) - (order[b.kind] ?? 3));
-    for (const o of list) this.#drawCell(ctx, o);
+    if (blur <= 0.3) ctx.drawImage(layer, 0, 0);
+    else {
+      // Размываем уменьшенную копию: на глаз так же, но в разы быстрее.
+      const k = Math.max(1, Math.min(8, blur / 2.5));
+      const sw = Math.max(1, Math.round(w / k)), sh = Math.max(1, Math.round(h / k));
+      if (!this.small) this.small = document.createElement('canvas');
+      const S = this.small;
+      if (S.width !== sw || S.height !== sh) { S.width = sw; S.height = sh; }
+      const sc = S.getContext('2d');
+      sc.filter = 'none'; sc.fillStyle = this.bg; sc.fillRect(0, 0, sw, sh);
+      sc.filter = `blur(${(blur / k).toFixed(2)}px)`;
+      sc.drawImage(layer, 0, 0, sw, sh);
+      sc.filter = 'none';
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(S, 0, 0, w, h);
+    }
     ctx.restore();
 
     // Виньетка и край поля зрения.

@@ -2,6 +2,7 @@
 // (достоверность по контролям, cut-off, + / − / серая зона). Правила — molec-data.js (проверить преподавателю).
 import { t, tr, lang, onLang } from './i18n.js';
 import { ELISA, ELISA_STEPS, ELISA_ERR, ELISA_THEORY } from './molec-data.js';
+import { showNext } from './pcr.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const r3 = (x) => Math.round(x * 1000) / 1000;
@@ -114,6 +115,7 @@ export function initElisa() {
       cs.err = r.err; cs.plate = apply(cs.truth, r.fx); cs.finished = true;
     }
     render();
+    if (cs.finished) showNext($('elisaAnsBox'), $('elisaPlate'));
   });
   $('elisaUndo').addEventListener('click', () => { if (!st.cs.finished && st.cs.seq.length) { st.cs.seq.pop(); render(); } });
   $('elisaModes').addEventListener('click', (e) => {
@@ -124,9 +126,20 @@ export function initElisa() {
     const i = e.target, a = st.cs.ans;
     if (i.name === 'elisaValid') { a.valid = i.value; $('elisaDetail').hidden = i.value !== 'yes'; }
     else if (i.name.startsWith('el-')) a.cls[i.name.slice(3)] = i.value;
-    $('elisaCheck').disabled = !answered() || st.cs.checked;
+    updCheck();
   });
-  $('elisaCut').addEventListener('input', () => { st.cs.ans.cut = $('elisaCut').value; $('elisaCheck').disabled = !answered() || st.cs.checked; });
+  $('elisaCut').addEventListener('input', () => { st.cs.ans.cut = $('elisaCut').value; updCheck(); });
+  function updCheck() {
+    const { cs } = st, a = cs.ans;
+    $('elisaCheck').disabled = !answered() || cs.checked;
+    let need = '';
+    if (cs.finished && !cs.checked && !answered()) {
+      if (!a.valid) need = t('elisaNeedValid');
+      else if (!a.cut.trim()) need = t('elisaNeedCut');
+      else need = t('elisaNeedSamples', { n: N_SAMPLES - Object.keys(a.cls).length });
+    }
+    $('elisaNeed').textContent = need;
+  }
   $('elisaCheck').addEventListener('click', () => {
     const { cs } = st;
     if (!answered() || cs.checked) return;
@@ -134,6 +147,7 @@ export function initElisa() {
     st.score.done++;
     if (verdict().readRight && !cs.err.length) st.score.ok++;
     render();
+    $('elisaResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
   $('elisaNew').addEventListener('click', () => newCase());
 
@@ -167,7 +181,7 @@ export function initElisa() {
     $('elisaCut').value = cs.ans.cut; $('elisaCut').disabled = cs.checked;
     $('elisaSamples').innerHTML = Array.from({ length: N_SAMPLES }, (_, i) => i + 1).map((k) => `<div class="hiss-row"><span class="hiss-name">${k}</span><fieldset class="chips">${
       ['pos', 'neg', 'gray'].map((c) => `<label><input type="radio" name="el-${k}" value="${c}"${cs.ans.cls[k] === c ? ' checked' : ''}${lock}><span>${t('cls_' + c)}</span></label>`).join('')}</fieldset></div>`).join('');
-    $('elisaCheck').disabled = !answered() || cs.checked;
+    updCheck();
     const box = $('elisaResult');
     box.hidden = !cs.checked;
     if (cs.checked) {

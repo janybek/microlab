@@ -232,6 +232,10 @@ i, .la { font-family: var(--la); font-style: italic; }
 .prog select, .prog input, .cut-row input { font: 14px var(--num); padding: 5px 7px; border: 1px solid var(--line); border-radius: 8px; background: #fff; width: 100%; }
 .prog .unit { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--ink-soft); }
 .hint-note { font-size: 13px; color: var(--ink-soft); margin: 4px 0 10px; }
+.next-note { font-size: 13.5px; line-height: 1.45; margin: 0 0 12px; padding: 10px 12px; border-radius: 10px;
+  background: #EEE7FB; color: #3B2770; border-left: 3px solid #7C4DDB; }
+.need-note { font-size: 13px; color: #A1452B; margin: 6px 0 0; min-height: 1em; }
+.need-note:empty { display: none; }
 .step-btns { display: grid; gap: 6px; }
 .step-btns .ghost-btn { text-align: left; padding: 8px 11px; font-size: 14px; }
 .proc-log.err li { color: #FFB59C; }
